@@ -2,7 +2,7 @@
 	description = "domerat's NixOS";
 
   	inputs = {
-    		nixpkgs = {
+    	nixpkgs = {
 			url = "github:nixos/nixpkgs/nixos-unstable";
 		};
 
@@ -11,13 +11,17 @@
 			flake = false;
 		};
 
+        nix-vscode-extensions = {
+            url = "github:nix-community/nix-vscode-extensions";
+        };
+
 		home-manager = {
 			url = "github:nix-community/home-manager/master";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
   	};
 
-  	outputs = {self, nixpkgs, home-manager, ...}@inputs:
+  	outputs = {self, nixpkgs, home-manager, nix-vscode-extensions, ...}@inputs:
 	let
 		sharedModules = [
 			./general.nix
