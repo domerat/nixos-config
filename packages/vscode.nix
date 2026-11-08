@@ -11,6 +11,10 @@
                     vscodevim.vim
                     oven.bun-vscode
                     dustypomerleau.rust-syntax
+                    vscode-icons-team.vscode-icons
+                    vscjava.vscode-java-pack
+                    vscjava.vscode-spring-initializr
+                    redhat.java
                 ];
             };
         };

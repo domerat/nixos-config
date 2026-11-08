@@ -6,11 +6,6 @@
 			url = "github:nixos/nixpkgs/nixos-unstable";
 		};
 
-		nvim-configuration = {
-			url = "github:domerat/nvim-repo";
-			flake = false;
-		};
-
         nix-vscode-extensions = {
             url = "github:nix-community/nix-vscode-extensions";
         };
