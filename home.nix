@@ -8,7 +8,6 @@
         spotify
         blink
         telegram-desktop
-        himalaya
         bind
         direnv
         man-pages
@@ -21,6 +20,7 @@
 		./packages/firefox.nix
 	    ./packages/vscode.nix
         ./packages/nvim.nix
+    	./packages/zsh.nix
     ];
 	home.stateVersion = "26.05";
 }
