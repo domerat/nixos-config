@@ -10,88 +10,145 @@
         plugins = with pkgs.vimPlugins; [
             nvim-lspconfig
             neo-tree-nvim
-            cmp-nvim-lsp
-            nvim-cmp
+            blink-cmp                           # Added: Native fuzzy completion & signature help [1, 2]
             nvim-treesitter.withAllGrammars
             nvim-jdtls
-	    rustaceanvim  # Keep this! It manages rust-analyzer automatically
+            rustaceanvim                        # Keep this! It manages rust-analyzer automatically
             barbar-nvim
             nvim-web-devicons
         ];
 
         extraLuaConfig = ''
-            -- 1. Setup Autocompletion Engine
-            local cmp = require('cmp')
-            cmp.setup({
-                mapping = cmp.mapping.preset.insert({
-                    ['<C-Space>'] = cmp.mapping.complete(),
-                    ['<CR>'] = cmp.mapping.confirm({ select = true }),
-                }),
-                sources = cmp.config.sources({
-                    { name = 'nvim_lsp' },
-                })
-            })
+	vim.opt.expandtab = true
+    vim.opt.tabstop = 4
+   	vim.opt.shiftwidth = 4
+    vim.opt.softtabstop = 4
 
-            -- 2. Base LSP Capabilities Configuration
-            local lspconfig = require('lspconfig')
-            local capabilities = require('cmp_nvim_lsp').default_capabilities()
-    
-	    -- ============================================================
-	    -- Java configuration.
-	    -- ============================================================
+	-- ============================================================
+	-- COMPLETION & SIGNATURE ENGINE (BLINK.CMP)
+	-- ============================================================
 
-		local jdtls_config = {
-  			cmd = {
-    				'jdtls',
-    				'-data', vim.fn.stdpath('cache') .. '/jdtls/workspace/' .. vim.fn.fnamemodify(vim.fn.getcwd(), ':p:h:t')
-  			},
-  			root_dir = require('jdtls.setup').find_root({'.git', 'mvnw', 'gradlew'}),
-		}
-		require('jdtls').start_or_attach(jdtls_config)
+	local blink = require('blink.cmp')
 
-            -- ============================================================
-            -- LIST OF STANDARD SERVERS
-            -- Just append standard server names to this list as you go!
-            -- ============================================================
-            local standard_servers = { 
-                'lua_ls',     -- Lua (Language Server Name)
-                'pyright',    -- Python
-                'gopls',      -- Go
-                'ts_ls',      -- TypeScript/JavaScript
-		'jdtls'	      -- Java
-            }
+	blink.setup({
+	    -- Replicates your exact nvim-cmp keymaps using blink's format
+	    keymap = {
+		preset = 'none', -- clearing default to map custom keys below
+		['<C-Space>'] = { 'show', 'show_documentation', 'hide_documentation' },
+		['<CR>'] = { 'accept', 'fallback' },
+		['<Tab>'] = { 'select_next', 'fallback' },
+		['<S-Tab>'] = { 'select_prev', 'fallback' },
+	    },
 
-            -- Automatically initialize all standard servers
-            for _, lsp in ipairs(standard_servers) do
-                lspconfig[lsp].setup({
-                    capabilities = capabilities
-                })
-            end
+	    -- Replicates nvim-cmp's visual configuration
+	    completion = {
+		menu = { border = 'rounded' },
+		documentation = { window = { border = 'rounded' } },
+	    },
 
-            -- ============================================================
-            -- EXCEPTIONS (Servers that need custom Nix or special flags)
-            -- ============================================================
-            
-            -- Clangd (Needs the custom Nix query-driver)
-            lspconfig.clangd.setup({
-                capabilities = capabilities,
-                cmd = {
-                    "clangd",
-                    "--query-driver=" .. vim.fn.exepath("gcc") .. "," .. vim.fn.exepath("clang") .. "," .. vim.fn.exepath("cc") .. ",/nix/store/*",
-                    "--background-index",
-                }
-            })
+	    -- REPLACES LSP_SIGNATURE-NVIM: Built-in inline & floating argument hints
+	    signature = { 
+		enabled = true,
+		window = { border = 'rounded' }
+	    },
 
-            -- ============================================================
-            -- RUST CONFIGURATION (rustaceanvim)
-            -- ============================================================
-            -- Do NOT add 'rust_analyzer' to standard_servers.
-            -- rustaceanvim configures it dynamically behind the scenes.
-            vim.g.rustaceanvim = {
-                server = {
-                    capabilities = capabilities,
-                },
-            }
+	    sources = {
+		default = { 'lsp', 'path', 'snippets', 'buffer' },
+	    },
+	})
+
+	-- Fetch native capabilities directly from blink.cmp [2]
+	local capabilities = blink.get_lsp_capabilities()
+
+	-- ============================================================
+	-- STANDARD LSP SERVERS
+	-- ============================================================
+
+	local standard_servers = {
+	    'lua_ls',
+	    'pyright',
+	    'gopls',
+	    'ts_ls',
+	}
+
+	for _, server in ipairs(standard_servers) do
+	    vim.lsp.config(server, {
+		capabilities = capabilities,
+	    })
+
+	    vim.lsp.enable(server)
+	end
+
+	-- ============================================================
+	-- CLANGD
+	-- ============================================================
+
+	vim.lsp.config('clangd', {
+	    capabilities = capabilities,
+
+	    cmd = {
+		'clangd',
+		'--query-driver='
+		    .. vim.fn.exepath('gcc') .. ','
+		    .. vim.fn.exepath('clang') .. ','
+		    .. vim.fn.exepath('cc') .. ','
+		    .. '/nix/store/*',
+
+		'--background-index',
+	    },
+	})
+
+	vim.lsp.enable('clangd')
+
+	-- ============================================================
+	-- JAVA / JDTLS
+	-- ============================================================
+
+	local jdtls_config = {
+	    cmd = {
+		'jdtls',
+		'-data',
+		vim.fn.stdpath('cache')
+		    .. '/jdtls/workspace/'
+		    .. vim.fn.fnamemodify(vim.fn.getcwd(), ':p:h:t'),
+	    },
+
+	    capabilities = capabilities,
+
+	    root_dir = require('jdtls.setup').find_root({
+		'.git',
+		'mvnw',
+		'gradlew',
+	    }),
+	}
+
+	vim.api.nvim_create_autocmd('FileType', {
+	    pattern = 'java',
+
+	    callback = function()
+		local root = require('jdtls.setup').find_root({
+		    '.git',
+		    'mvnw',
+		    'gradlew',
+		})
+
+		if root then
+		    jdtls_config.root_dir = root
+		    require('jdtls').start_or_attach(jdtls_config)
+		end
+	    end,
+	})
+
+	-- ============================================================
+	-- RUST / RUST-ANALYZER
+	-- Managed exclusively by rustaceanvim
+	-- ============================================================
+
+	vim.g.rustaceanvim = {
+	    server = {
+		capabilities = capabilities,
+	    },
+	}
         '';
     };
 }

@@ -2,13 +2,18 @@
 	description = "domerat's NixOS";
 
   	inputs = {
-    	nixpkgs = {
+    		nixpkgs = {
 			url = "github:nixos/nixpkgs/nixos-unstable";
 		};
 
-        nix-vscode-extensions = {
-            url = "github:nix-community/nix-vscode-extensions";
-        };
+        	nix-vscode-extensions = {
+            		url = "github:nix-community/nix-vscode-extensions";
+        	};
+
+    		sops-nix = {
+      			url = "github:Mic92/sops-nix";
+      			inputs.nixpkgs.follows = "nixpkgs";
+    		};
 
 		home-manager = {
 			url = "github:nix-community/home-manager/master";
@@ -16,9 +21,10 @@
 		};
   	};
 
-  	outputs = {self, nixpkgs, home-manager, nix-vscode-extensions, ...}@inputs:
+  	outputs = {self, nixpkgs, home-manager, nix-vscode-extensions, sops-nix, ...}@inputs:
 	let
 		sharedModules = [
+			sops-nix.nixosModules.sops
 			./general.nix
 			./hardware-configuration.nix
 			./fonts.nix
@@ -29,6 +35,8 @@
 			./swap.nix
 			./system_pkgs.nix
 			./services.nix
+			./containers.nix
+			./secrets.nix
 			home-manager.nixosModules.default 
 			{
 				home-manager = {

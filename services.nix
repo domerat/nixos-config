@@ -1,30 +1,35 @@
 { pkgs, config, ... }:
 
 {
-  services.i2pd = {
-    enable = true; 
+	services.syncthing = {
+  		enable = true;
+ 		openDefaultPorts = true; # Open ports in the firewall for Syncthing. (NOTE: this will not open syncthing gui port)
+	};
 
-    settings = {
-      httpproxy = {
-        enabled = true;      # Note: 'enabled', not 'enable'
-        address = "127.0.0.1";
-        port = 4444;
-      };
+	services.i2pd = {
+    		enable = true; 
 
-      socksproxy = {
-        enabled = true;      # Note: 'enabled', not 'enable'
-        address = "127.0.0.1";
-        port = 4447;
-      };
+    		settings = {
+      			httpproxy = {
+        		enabled = true;      # Note: 'enabled', not 'enable'
+        		address = "127.0.0.1";
+        		port = 4444;
+      		};
 
-      http = {
-        auth = false;
-        address = "127.0.0.1";
-        port = 7070;
-        user = "i2pd"; 
-        pass = "i2pd";
-      };
+		socksproxy = {
+        		enabled = true;      # Note: 'enabled', not 'enable'
+        		address = "127.0.0.1";
+        		port = 4447;
+      		};
+
+      		http = {
+        		auth = false;
+        		address = "127.0.0.1";
+        		port = 7070;
+        		user = "i2pd"; 
+        		pass = "i2pd";
+      		};
+    	};
     };
-  };
 }
 
