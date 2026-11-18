@@ -11,7 +11,9 @@
 		font-awesome_4
 		jetbrains-mono
 		nerd-fonts.fira-code
-	];
+	    noto-fonts-cjk-serif
+        ipaexfont
+    ];
 
 	fonts.fontconfig = {
 		enable = true;

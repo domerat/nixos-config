@@ -3,11 +3,11 @@
 
   	inputs = {
     		nixpkgs = {
-			url = "github:nixos/nixpkgs/nixos-unstable";
-		};
+			    url = "github:nixos/nixpkgs/nixos-unstable";
+		    };
 
         	nix-vscode-extensions = {
-            		url = "github:nix-community/nix-vscode-extensions";
+            	url = "github:nix-community/nix-vscode-extensions";
         	};
 
     		sops-nix = {
@@ -15,17 +15,37 @@
       			inputs.nixpkgs.follows = "nixpkgs";
     		};
 
-		home-manager = {
-			url = "github:nix-community/home-manager/master";
-			inputs.nixpkgs.follows = "nixpkgs";
-		};
-  	};
+            wallpapers-gitrepo-1 = {
+                url = "github:D3Ext/aesthetic-wallpapers?dir=images";
+                flake = false;
+            };
 
-  	outputs = {self, nixpkgs, home-manager, nix-vscode-extensions, sops-nix, ...}@inputs:
+		    home-manager = {
+			    url = "github:nix-community/home-manager/master";
+			    inputs.nixpkgs.follows = "nixpkgs";
+		    };
+
+            noctalia = {
+                url = "github:noctalia-dev/noctalia";
+                inputs.nixpkgs.follows = "nixpkgs";
+            };
+
+            luciole = {
+                url = "github:noctalia-dev/luciole";
+                inputs.nixpkgs.follows = "nixpkgs";
+            };
+
+            umbriel = {
+                url = "github:noctalia-dev/umbriel";
+            };
+    };
+
+  	outputs = {self, nixpkgs, home-manager, nix-vscode-extensions, sops-nix, umbriel, luciole, ...}@inputs:
 	let
 		sharedModules = [
 			sops-nix.nixosModules.sops
-			./general.nix
+            umbriel.nixosModules.default
+            ./general.nix
 			./hardware-configuration.nix
 			./fonts.nix
 			./networking.nix
@@ -48,16 +68,6 @@
 			}
 		];
 	in {
-		nixosConfigurations.lomiri = nixpkgs.lib.nixosSystem {
-			specialArgs = {
-				inherit inputs;
-			};
-
-			modules = sharedModules ++ [
-				./lomiri/configuration.nix
-			];
-		};
-
 		nixosConfigurations.kde = nixpkgs.lib.nixosSystem {
 			specialArgs = {
 				inherit inputs;
@@ -67,5 +77,13 @@
 				./kde/configuration.nix
 			];
 		};
+
+        nixosConfigurations.noctalia = nixpkgs.lib.nixosSystem {
+            specialArgs = {
+                inherit inputs;
+            };
+
+            modules = sharedModules;
+        };
 	};
 }

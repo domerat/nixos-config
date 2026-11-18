@@ -3,8 +3,28 @@
 {
 	services.syncthing = {
   		enable = true;
- 		openDefaultPorts = true; # Open ports in the firewall for Syncthing. (NOTE: this will not open syncthing gui port)
+ 		openDefaultPorts = true;
 	};
+
+    services.displayManager.noctalia-greeter = {
+      enable = true;
+      settings = {
+        cursor.size = 24;
+        keyboard.layout = "us";
+      };
+      cursorTheme = {
+        package = pkgs.bibata-cursors;
+        name = "Bibata-Modern-Ice";
+      };
+    };
+
+    services.upower = {
+        enable = true;
+    };
+
+    services.tuned = {
+        enable = true;
+    };
 
 	services.i2pd = {
     		enable = true; 
