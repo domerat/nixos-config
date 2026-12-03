@@ -3,32 +3,24 @@
 {
 	home.packages = with pkgs; [
 		fastfetch
-		bat
 		age
-        spotify
-        blink
         telegram-desktop
-        bind
         direnv
         man-pages
         man-pages-posix
         unzip
     	sops
 	    imsprog
-        uefitool
         vlc
-        steam
         winbox
-        proton-vpn
-        gparted
         btop
-        vifm
         pw3270
-        handbrake
-        tor-browser
-        hugo
-        dart-sass
         alacritty
+        mpv
+        cloudflare-warp
+        qbittorrent
+        mkp224o
+        appimage-run
     ];
 
     home.file."wallpapers".source = inputs.wallpapers-gitrepo-1;
